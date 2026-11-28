@@ -487,6 +487,31 @@ function registerApi(pool: Pool, auth: AppAuth) {
     res.json({ success: true });
   });
 
+  app.delete('/api/properties/:id', async (req, res) => {
+    const user = await requireAdmin(req, res);
+    if (!user) return;
+    const { rows: images } = await query(
+      'SELECT pi.storage_path FROM property_images pi JOIN properties p ON p.id = pi.property_id WHERE p.id = $1 AND p.owner_id = $2',
+      [req.params.id, user.id],
+    );
+    const { rowCount } = await query('SELECT 1 FROM properties WHERE id = $1 AND owner_id = $2', [req.params.id, user.id]);
+    if (!rowCount) return jsonError(res, 404, 'Listing not found.');
+
+    // Best-effort cleanup of the stored photos; the listing is still removed if Cloudinary is unavailable.
+    if (cloudinaryConfigured) {
+      for (const image of images) {
+        try {
+          await cloudinary.uploader.destroy(image.storage_path);
+        } catch (error) {
+          console.error('Cloudinary cleanup failed while deleting a listing:', error);
+        }
+      }
+    }
+    // property_images are removed by ON DELETE CASCADE; rental applications are kept (property_id is set to NULL).
+    await query('DELETE FROM properties WHERE id = $1 AND owner_id = $2', [req.params.id, user.id]);
+    res.json({ success: true });
+  });
+
   app.post('/api/images/sign', async (req, res) => {
     const user = await requireAdmin(req, res);
     if (!user) return;

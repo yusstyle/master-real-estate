@@ -146,6 +146,8 @@ input:focus, select:focus { border-color: var(--gold); }
 .managed-image button { background: none; border: 0; color: var(--navy); padding: 5px; }
 .managed-image button:disabled { color: #c9cccd; cursor: not-allowed; }
 .managed-image .danger-button { color: #a65d55; }
+.delete-listing { align-items: center; background: none; border: 1px solid #a65d55; color: #a65d55; cursor: pointer; display: inline-flex; font-size: 11px; gap: 8px; justify-content: center; margin-top: 12px; padding: 10px 14px; width: 100%; }
+.delete-listing:hover { background: #a65d55; color: #fff; }
 .small-muted { color: var(--muted); font-size: 11px; }
 .publish-button { align-items: center; background: var(--gold); border: 0; color: var(--navy); display: flex; font-size: 11px; gap: 8px; justify-content: center; margin-top: 14px; padding: 11px; width: 100%; }
 .publish-button.is-published { background: #dce6db; color: #58705a; }

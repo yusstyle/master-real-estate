@@ -311,6 +311,18 @@ function App() {
     }
   }
 
+  async function deleteProperty(property: Property) {
+    if (!window.confirm(`Delete "${property.title}" and its photos permanently? Rental applications already submitted for it are kept.`)) return;
+    try {
+      await apiRequest(`/properties/${property.id}`, { method: 'DELETE' });
+      setProperties((current) => current.filter((item) => item.id !== property.id));
+      setSelectedPropertyId(null);
+      setNotice('Listing deleted.');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not delete the listing.');
+    }
+  }
+
   async function togglePublished(property: Property) {
     const nextValue = !property.is_published;
     try {
@@ -494,6 +506,7 @@ function App() {
                           >
                             {property.is_published ? <><Check size={15} /> Published to collection</> : <><Eye size={15} /> Publish after verification</>}
                           </button>
+                          <button className="danger-button delete-listing" onClick={() => void deleteProperty(property)}><Trash2 size={14} /> Delete listing</button>
                         </div>
                       )}
                     </div>
