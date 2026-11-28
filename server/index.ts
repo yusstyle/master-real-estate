@@ -61,6 +61,12 @@ function createAuth(pool: Pool, secret: string) {
         if (!sent) throw new Error('Email verification could not be sent. Check the Resend settings.');
       },
     },
+    // Vercel forwards the visitor's public IP as a single-value x-real-ip header when it proxies /api to Render.
+    // x-forwarded-for becomes a multi-hop chain on Render, which Better Auth cannot trust, so without this every
+    // visitor shares one rate-limit bucket per endpoint.
+    advanced: {
+      ipAddress: { ipAddressHeaders: ['x-real-ip'] },
+    },
   });
 }
 
